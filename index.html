@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPO Study Master - Certificación de Protección</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid #e5e7eb;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+        }
+
+        .incorrect {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #991b1b !important;
+        }
+
+        .progress-bar {
+            transition: width 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div id="app" class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-slate-800 flex items-center justify-center gap-3">
+                <i class="fas fa-shield-halved text-blue-600"></i>
+                CPO Master Study
+            </h1>
+            <p class="text-slate-500 mt-2">Plataforma de Entrenamiento - Manual 10ª Edición</p>
+        </header>
+
+        <!-- Main Menu -->
+        <div id="menu" class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade">
+            <!-- Categorías se insertan aquí vía JS -->
+        </div>
+
+        <!-- Quiz Container (Hidden by default) -->
+        <div id="quiz-container" class="hidden animate-fade">
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showMenu()" class="text-blue-600 font-semibold flex items-center gap-2 hover:underline">
+                        <i class="fas fa-arrow-left"></i> Volver al Menú
+                    </button>
+                    <span id="score-display" class="bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-sm font-bold">
+                        Puntaje: 0
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs font-medium text-slate-400 mb-1">
+                        <span id="progress-text">Pregunta 1 de 20</span>
+                        <span id="percentage-text">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="progress-bar" class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <h3 id="question-text" class="text-xl font-bold text-slate-800 mb-8 leading-tight">
+                    Cargando pregunta...
+                </h3>
+
+                <div id="options-container" class="space-y-4">
+                    <!-- Opciones se insertan aquí -->
+                </div>
+
+                <div id="feedback" class="mt-8 p-4 rounded-lg hidden border-l-4">
+                    <!-- Feedback aquí -->
+                </div>
+
+                <button id="next-btn" onclick="nextQuestion()" class="hidden mt-8 w-full bg-slate-800 text-white py-4 rounded-xl font-bold hover:bg-slate-700 transition shadow-lg">
+                    Siguiente Pregunta <i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen (Hidden by default) -->
+        <div id="results" class="hidden text-center animate-fade py-12">
+            <div class="glass-card p-12">
+                <i class="fas fa-award text-7xl text-yellow-500 mb-6"></i>
+                <h2 class="text-4xl font-bold text-slate-800 mb-2">¡Sesión Completada!</h2>
+                <p id="final-score" class="text-2xl text-slate-600 mb-8">Obtuviste 18 de 20 puntos</p>
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <button onclick="showMenu()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700">
+                        Ir al Inicio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            "I. Fundamentos Profesionales": [
+                { q: "¿Qué organización emite la certificación CPO?", a: "La Fundación Internacional para Oficiales de Protección (IFPO).", d: ["La Asociación de Jefes de Policía.", "El Instituto de Seguridad Privada Global.", "La Alianza de Protección Civil."], e: "La IFPO es la entidad líder mundial dedicada específicamente al desarrollo y certificación de los oficiales de protección." },
+                { q: "¿Cuál es el objetivo principal del Oficial de Protección Profesional?", a: "Prevenir, mitigar y responder ante riesgos para proteger activos.", d: ["Únicamente arrestar a personas en flagrancia.", "Vigilar las cámaras sin intervenir en incidentes.", "Limitarse a reportar fallas de infraestructura."], e: "El rol moderno no es solo vigilar, sino gestionar activamente el riesgo para evitar pérdidas antes de que ocurran." },
+                { q: "¿Qué define el 'profesionalismo' en seguridad?", a: "El cumplimiento de objetivos (qué) mediante métodos preventivos y éticos (cómo).", d: ["Llevar el uniforme impecable sin importar el desempeño.", "La antigüedad de años trabajando en la misma empresa.", "Tener permiso para portar armas de fuego."], e: "Ser profesional implica tanto la efectividad en la protección como la adherencia a estándares éticos rigurosos." },
+                { q: "Mencione un valor clave del Código de Ética del CPO.", a: "La honestidad y la integridad absoluta.", d: ["La flexibilidad ante las normas para ayudar a amigos.", "El silencio ante actos corruptos de superiores.", "La búsqueda del beneficio propio en cada acción."], e: "Sin honestidad, la función de protección pierde toda credibilidad ante la organización y el público." },
+                { q: "¿Qué es la lealtad según el manual?", a: "El compromiso fiel con la organización y los principios de protección.", d: ["Obedecer órdenes ilegales si vienen del jefe directo.", "Solo trabajar durante las horas pagadas sin compromiso adicional.", "Criticar a la empresa en redes sociales de forma privada."], e: "La lealtad implica actuar siempre buscando el bienestar de la organización bajo principios éticos." },
+                { q: "¿Cómo ha evolucionado el rol del oficial?", a: "De un vigilante pasivo a un profesional basado en competencias y tecnología.", d: ["De un oficial armado a uno que no utiliza herramientas.", "A ser un reemplazo de la policía nacional en todas sus funciones.", "A ser un asistente administrativo con uniforme."], e: "El manual enfatiza que el oficial hoy utiliza inteligencia y tecnología para gestionar riesgos complejos." },
+                { q: "¿Qué importancia tiene la autodisciplina?", a: "Permite actuar correctamente sin necesidad de supervisión constante.", d: ["Sirve para castigarse a uno mismo tras un error.", "Es una regla militar que ya no se aplica en seguridad civil.", "Obliga al oficial a trabajar más horas de lo debido."], e: "Un oficial profesional debe ser capaz de mantener la integridad y el ritmo de trabajo por convicción propia." },
+                { q: "¿Qué es la confidencialidad en el CPO?", a: "El manejo resguardado de información sensible de la empresa.", d: ["Ocultar crímenes cometidos dentro de la organización.", "No hablar con los compañeros de trabajo sobre temas personales.", "Borrar grabaciones de video después de cada turno."], e: "Proteger la información es proteger un activo crítico que, en manos equivocadas, vulnera a la empresa." },
+                { q: "¿Cuál es el impacto de una conducta ejemplar?", a: "Mejora la imagen de la seguridad y disuade comportamientos negativos.", d: ["Asegura que el oficial sea promovido automáticamente.", "Evita que el oficial tenga que recibir capacitaciones.", "Solo sirve para impresionar a los clientes externos."], e: "La conducta del oficial es el espejo de la seguridad de la empresa; proyectar orden disuade la delincuencia." },
+                { q: "¿Qué significa 'mitigar' un riesgo?", a: "Reducir la probabilidad o el impacto de un evento adverso.", d: ["Ignorar el riesgo hasta que se convierta en un problema.", "Eliminar por completo cualquier posibilidad de peligro (imposible).", "Aumentar los costos para que el criminal no quiera entrar."], e: "Mitigar es hacer que el riesgo sea manejable y que, si algo ocurre, el daño sea el mínimo posible." },
+                { q: "¿Por qué el CPO es una guía completa?", a: "Porque integra aplicaciones prácticas con teoría de seguridad global.", d: ["Porque contiene leyes de todos los países del mundo.", "Porque enseña defensa personal avanzada únicamente.", "Porque es un manual de leyes de tránsito internacionales."], e: "El manual equilibra el 'por qué' (teoría) con el 'cómo' (práctica) para formar un profesional integral." },
+                { q: "¿Qué relación hay entre ética y legalidad?", a: "La ética guía el comportamiento más allá de lo que la ley obliga mínimamente.", d: ["Son conceptos opuestos en el ámbito de la protección.", "La ética solo importa si hay un oficial de policía cerca.", "Si algo es legal, automáticamente es éticamente correcto siempre."], e: "La ética suele ser un estándar más alto que la ley; un oficial puede hacer algo legal pero poco ético." },
+                { q: "¿Cuál es el primer paso para la profesionalización?", a: "La formación continua y la certificación de competencias.", d: ["Comprar el equipo táctico más caro disponible.", "Aprender a usar armas de fuego.", "Tener buenas relaciones con el gerente general."], e: "La profesionalización nace del conocimiento validado y la actualización constante de habilidades." },
+                { q: "¿Qué es un oficial 'certificado'?", a: "Alguien que ha demostrado conocimiento mediante un estándar evaluado.", d: ["Alguien que lleva muchos años trabajando en una empresa.", "Alguien que ha sido aprobado por sus propios compañeros.", "Cualquier persona que use un uniforme de seguridad privada."], e: "La certificación es una garantía externa de que el individuo posee los conocimientos necesarios para el cargo." },
+                { q: "¿Cómo afecta la globalización a la seguridad?", a: "Requiere estándares internacionales y adaptabilidad a nuevas amenazas.", d: ["Hace que la seguridad sea menos necesaria que antes.", "Obliga a que todos los oficiales hablen 10 idiomas.", "Elimina los riesgos locales para enfocarse en riesgos mundiales."], e: "Las amenazas hoy no conocen fronteras (ciberseguridad, terrorismo), lo que exige visión global." },
+                { q: "¿Cuál es el rol del oficial en la continuidad del negocio?", a: "Asegurar que las operaciones no se interrumpan por incidentes de seguridad.", d: ["Actuar como gerente de finanzas en emergencias.", "Cerrar la empresa ante cualquier amenaza pequeña.", "Encargarse de las ventas si el personal falta."], e: "Seguridad es un habilitador del negocio: si el entorno es seguro, la empresa puede operar y generar ingresos." },
+                { q: "¿Qué es la responsabilidad profesional?", a: "Rendir cuentas por las acciones y decisiones tomadas en el servicio.", d: ["Culpar al equipo si algo sale mal bajo nuestra guardia.", "Hacer únicamente lo que dice el contrato palabra por palabra.", "No tomar decisiones para no equivocarse nunca."], e: "Un profesional asume las consecuencias de sus actos y busca mejorar constantemente su juicio táctico." },
+                { q: "¿Cómo se define 'activo' en el manual?", a: "Cualquier recurso, persona o información con valor para la organización.", d: ["Solo el dinero en efectivo que hay en la caja fuerte.", "Únicamente los edificios y terrenos de la compañía.", "Los empleados que tienen más de 10 años en la empresa."], e: "Activo es todo aquello que la empresa valora y cuya pérdida o daño afectaría su misión." },
+                { q: "¿Cuál es la base de la confianza en seguridad?", a: "La honestidad y el cumplimiento de la palabra empeñada.", d: ["La fuerza física que proyecta el oficial.", "La cantidad de armas que posee el departamento.", "El uso de cámaras de alta resolución en todo lugar."], e: "Sin confianza en la integridad del oficial, el sistema de protección colapsa desde adentro." },
+                { q: "¿Qué busca el programa CPO?", a: "Elevar el estatus del oficial a un nivel técnico-profesional.", d: ["Sustituir la carrera de criminología en las universidades.", "Crear una fuerza de seguridad militar privada.", "Simplemente vender libros de texto a los guardias."], e: "El objetivo es que el oficial sea reconocido como un especialista esencial en la gestión de riesgos corporativos." }
+            ],
+            "II. Gestión de Riesgos": [
+                { q: "¿Qué es la gestión de riesgos?", a: "El proceso sistemático de identificar, evaluar y controlar riesgos.", d: ["La eliminación total de cualquier peligro en el área.", "Esperar a que ocurra un problema para ver cómo resolverlo.", "Un trámite administrativo que solo hace la gerencia."], e: "Es un ciclo continuo de prevención que nunca se detiene mientras existan activos que proteger." },
+                { q: "¿Qué es una 'amenaza'?", a: "Cualquier factor externo o interno con potencial de causar daño.", d: ["La probabilidad de que algo salga mal.", "La debilidad de un sistema de alarmas.", "El costo de un incendio en el almacén."], e: "La amenaza es el ente o situación capaz de explotar una vulnerabilidad para causar un perjuicio." },
+                { q: "¿Qué es una 'vulnerabilidad'?", a: "Una debilidad o falla en los controles que puede ser explotada.", d: ["El atacante que intenta entrar a la empresa.", "El impacto económico de un robo.", "La lluvia fuerte que ocurre cada año."], e: "Las vulnerabilidades son brechas en nuestras defensas que facilitan la acción de la amenaza." },
+                { q: "¿Cómo se calcula el impacto de un riesgo?", a: "Evaluando las consecuencias financieras, operativas y humanas.", d: ["Contando solo el dinero perdido en el robo.", "Sumando el tiempo que el oficial estuvo de guardia.", "Midiendo la altura de las paredes perimetrales."], e: "El impacto es multidimensional: dinero, reputación, vidas y capacidad de seguir operando." },
+                { q: "En la Protección por Capas, ¿qué constituye la primera capa?", a: "La seguridad perimetral (vallas, cercas, iluminación externa).", d: ["La caja fuerte de la oficina principal.", "Los protocolos de contraseña de las computadoras.", "La capacitación del personal de limpieza."], e: "La protección por capas (o defensa en profundidad) comienza desde los límites externos hacia el centro." },
+                { q: "¿Qué significa 'Transferir el Riesgo'?", a: "Pasar la responsabilidad financiera a un tercero, como una aseguradora.", d: ["Pedirle a otra empresa que se encargue del riesgo.", "Ignorar el riesgo y dejar que otro lo resuelva.", "Eliminar el activo para que no haya riesgo."], e: "Transferir es una estrategia financiera donde, a cambio de una prima, un seguro asume el costo si el riesgo ocurre." },
+                { q: "¿Qué es 'Evitar el Riesgo'?", a: "Decidir no realizar una actividad que conlleve un riesgo inaceptable.", d: ["Salir corriendo cuando ocurre un problema.", "Esconderse detrás de una barrera física.", "No reportar el riesgo para no preocupar a nadie."], e: "Evitar es la decisión estratégica de no exponerse al peligro si el riesgo es demasiado alto." },
+                { q: "¿Qué es el Análisis Costo-Beneficio?", a: "Comparar el costo de una medida con el valor de lo que protege.", d: ["Comprar lo más barato sin importar si funciona.", "Gastar todo el presupuesto en una sola cámara.", "No gastar nada y ahorrar el dinero de la empresa."], e: "No tiene sentido gastar un millón de dólares para proteger un activo que vale mil dólares." },
+                { q: "Mencione una amenaza natural según el manual.", a: "Terremotos, inundaciones o tormentas.", d: ["Un ciberataque al servidor central.", "Un robo a mano armada en la entrada.", "Un empleado descontento que daña equipo."], e: "Las amenazas naturales son aquellas que no dependen de la voluntad humana sino de fenómenos ambientales." },
+                { q: "¿Qué es una amenaza inadvertida?", a: "Errores humanos accidentales que comprometen la seguridad.", d: ["Un espía que entra sin ser visto.", "Un rayo que cae en un transformador.", "Un sistema de alarmas que se apaga solo."], e: "A menudo, el propio personal causa riesgos por falta de capacitación o descuido (ej. dejar una puerta abierta)." },
+                { q: "¿Qué es la 'Disuasión'?", a: "Medidas que hacen que un atacante desista por temor a ser capturado.", d: ["Eliminar físicamente al atacante antes de que llegue.", "Convencer al atacante de que la empresa es pobre.", "Poner música fuerte en el perímetro."], e: "La disuasión ataca la mente del delincuente: si cree que lo atraparán, es probable que no lo intente." },
+                { q: "¿Qué es la 'Detección'?", a: "El aviso oportuno de que una amenaza está ocurriendo.", d: ["Detener al intruso con fuerza física.", "Cerrar todas las puertas automáticamente.", "Instalar vallas muy altas."], e: "Sin detección, el resto de los sistemas no pueden activarse a tiempo para responder." },
+                { q: "¿Qué es la 'Demora'?", a: "Barreras físicas que retrasan el avance del intruso.", d: ["Hacer que el oficial llegue tarde a su puesto.", "Esperar 10 minutos antes de llamar a la policía.", "Tener cámaras que graban con retraso de tiempo."], e: "La demora busca ganar tiempo para que las fuerzas de respuesta puedan llegar antes de que el daño se consume." },
+                { q: "¿Qué es la 'Denegación'?", a: "Impedir totalmente el acceso a un activo crítico.", d: ["Decirle que no al cliente cuando pide ayuda.", "Apagar las luces para que nadie vea nada.", "No contestar el teléfono durante una emergencia."], e: "La denegación es el control de acceso final: si no tienes permiso, el sistema te bloquea el paso por completo." },
+                { q: "¿Cuál es el rol del oficial en el análisis de riesgos?", a: "Reportar vulnerabilidades observadas durante sus rondas.", d: ["Diseñar el plan estratégico anual de la empresa.", "Auditar las finanzas del departamento de seguridad.", "Comprar los sistemas tecnológicos directamente."], e: "El oficial es los 'ojos y oídos' del sistema; ve el detalle cotidiano que la gerencia podría ignorar." },
+                { q: "¿Qué es un activo intangible?", a: "Reputación, propiedad intelectual o datos.", d: ["Un edificio de concreto reforzado.", "Un vehículo de transporte blindado.", "La caja fuerte de acero de la empresa."], e: "Los intangibles a menudo valen más que los físicos; si la reputación se pierde, la empresa puede quebrar." },
+                { q: "¿Qué es la probabilidad en riesgos?", a: "La frecuencia esperada con la que puede ocurrir un evento.", d: ["La gravedad del daño después de un robo.", "El costo total de reemplazar una cámara.", "La cantidad de oficiales por metro cuadrado."], e: "La probabilidad nos ayuda a priorizar: enfocamos recursos en lo que es más probable que ocurra." },
+                { q: "¿Por qué los riesgos cambian con el tiempo?", a: "Por cambios en el entorno, tecnología o tácticas de los delincuentes.", d: ["Porque el oficial se aburre de los mismos riesgos.", "Porque los seguros bajan sus precios anualmente.", "Porque las leyes de física cambian cada década."], e: "La seguridad es dinámica; lo que ayer era seguro hoy puede ser vulnerable debido a nuevas tecnologías de ataque." },
+                { q: "¿Qué es la aceptabilidad del riesgo?", a: "El nivel de riesgo que la empresa decide tolerar sin aplicar más medidas.", d: ["Aceptar que cualquier persona puede robar sin ser detenida.", "No poner seguridad porque es muy costosa.", "Permitir que los empleados lleguen tarde al trabajo."], e: "Ningún sistema es 100% seguro; siempre queda un 'riesgo residual' que la empresa acepta manejar." },
+                { q: "¿Cuál es el objetivo final de la gestión de riesgos?", a: "Asegurar la supervivencia y prosperidad de la organización.", d: ["Tener la mayor cantidad posible de guardias armados.", "Cumplir con los requisitos legales para no pagar multas.", "Gastar todo el presupuesto asignado para que no lo quiten."], e: "La gestión de riesgos protege el futuro de la empresa frente a cualquier evento que pueda destruirla." }
+            ],
+            "III. Seguridad Física y Tecnología": [
+                { q: "¿Qué es un sistema de control de acceso?", a: "Mecanismo que permite o restringe el paso a personas autorizadas.", d: ["Una puerta que siempre está abierta para todos.", "Un registro de nombres en una libreta de papel vieja.", "Cualquier oficial parado en una esquina."], e: "Es la combinación de hardware y software que gestiona quién, dónde y cuándo puede entrar." },
+                { q: "¿Para qué sirve la biometría?", a: "Para identificar personas mediante rasgos únicos como huellas o iris.", d: ["Para medir la estatura de los visitantes.", "Para detectar si alguien tiene fiebre al entrar.", "Para contar cuántas personas pasan por hora."], e: "La biometría es difícil de falsificar porque se basa en quién eres, no en qué posees (como una tarjeta)." },
+                { q: "¿Qué es el CCTV?", a: "Circuito Cerrado de Televisión para monitoreo y grabación.", d: ["Un canal de noticias que se ve en la oficina.", "Un sistema de comunicación por radio entre guardias.", "Un sensor de humo que activa una alarma."], e: "El CCTV permite vigilancia remota y proporciona evidencia forense tras un incidente." },
+                { q: "¿Cuál es la función de la iluminación de seguridad?", a: "Disuadir intrusos y facilitar la observación nocturna.", d: ["Hacer que el edificio se vea bonito de noche.", "Ahorrar energía eléctrica durante el turno nocturno.", "Ayudar a que las plantas crezcan en el jardín."], e: "La luz es el enemigo natural del intruso; una zona bien iluminada es menos atractiva para el crimen." },
+                { q: "¿Qué es una barrera física?", a: "Obstáculo natural o artificial que impide el paso (ej. muros).", d: ["Una orden verbal de un oficial de seguridad.", "Un sistema de contraseñas de computadora.", "El miedo a ser capturado por la policía."], e: "Las barreras imponen un límite físico real que el atacante debe superar, ganando tiempo de respuesta." },
+                { q: "¿Qué es un sensor de intrusión?", a: "Dispositivo que detecta movimiento o apertura de accesos.", d: ["Una cámara que graba todo el tiempo.", "Un oficial que camina por el perímetro.", "Un letrero que dice 'Prohibido el paso'."], e: "Los sensores actúan como 'disparadores' que alertan al sistema cuando ocurre una brecha." },
+                { q: "¿Qué es un sistema de video en red?", a: "Cámaras que transmiten datos vía protocolos de internet.", d: ["Cámaras que usan rollos de película de cine.", "Televisores que solo muestran programas locales.", "Radios que transmiten imágenes estáticas."], e: "La tecnología IP permite ver las cámaras desde cualquier lugar del mundo con conexión segura." },
+                { q: "¿Qué es el acristalamiento de seguridad?", a: "Vidrios diseñados para resistir impactos o explosiones.", d: ["Vidrios que se rompen fácilmente para salir en emergencia.", "Espejos que se ponen en las esquinas de los pasillos.", "Ventanas que no permiten el paso de la luz solar."], e: "Protege contra ataques de vandalismo, robos tipo 'maquinazo' o incluso ondas expansivas de bombas." },
+                { q: "¿Para qué se usan los magnetómetros?", a: "Detección de armas o metales prohibidos.", d: ["Para medir la presión arterial de los empleados.", "Para encontrar objetos de oro perdidos en el suelo.", "Para revisar si las tarjetas de crédito son reales."], e: "Son herramientas esenciales en puntos de control para prevenir ataques con armas blancas o de fuego." },
+                { q: "¿Qué es un sistema de alarmas?", a: "Dispositivo que alerta sobre una brecha de seguridad.", d: ["Un reloj que suena cada hora para despertar al guardia.", "Una luz que se enciende cuando entra un cliente.", "Un timbre para que el cartero anuncie su llegada."], e: "Su función es notificar inmediatamente un evento inusual para iniciar los protocolos de respuesta." },
+                { q: "¿Qué es el control de llaves?", a: "Gestión estricta de la posesión y duplicado de llaves físicas.", d: ["Tener todas las llaves juntas en un solo gancho.", "Dejar las llaves puestas en las puertas para emergencias.", "Solo usar llaves de plástico para evitar robos."], e: "Si una llave maestra se pierde o se duplica sin control, toda la seguridad física queda comprometida." },
+                { q: "¿Qué es la seguridad perimetral?", a: "Protección de los límites exteriores de una propiedad.", d: ["La seguridad dentro de los servidores de cómputo.", "La protección de los documentos en la caja fuerte.", "El control de acceso a las oficinas de gerencia."], e: "Es la primera línea de defensa que busca detectar y detener al intruso antes de que llegue al edificio." },
+                { q: "¿Qué es un lector de tarjetas?", a: "Dispositivo que valida credenciales electrónicas.", d: ["Un aparato que lee la mano de las personas.", "Una persona que revisa identificaciones en la puerta.", "Un sistema que toma fotos de los carnets."], e: "Permite automatizar el acceso y llevar un registro exacto de quién entró y a qué hora." },
+                { q: "¿Qué es la detección perimetral?", a: "Sistemas (ej. cercas eléctricas) que avisan sobre intrusos en el borde.", d: ["Mirar por la ventana para ver si alguien viene.", "Poner un perro que ladre en el jardín.", "Instalar cámaras solo en la puerta principal."], e: "Informa al oficial del intento de intrusión justo en el momento en que se cruza el límite de la propiedad." },
+                { q: "¿Para qué sirve una esclusa?", a: "Cámara de dos puertas para control individualizado de paso.", d: ["Para que el aire acondicionado no se escape del edificio.", "Para lavar los pies de las personas antes de entrar.", "Para que entren dos personas al mismo tiempo."], e: "Evita el 'tailgating' (que alguien se cuele detrás de otro) al permitir el paso de una sola persona a la vez." },
+                { q: "¿Qué es el mantenimiento preventivo?", a: "Revisiones periódicas para evitar fallas en equipos de seguridad.", d: ["Arreglar los equipos solo cuando ya dejaron de funcionar.", "Limpiar las cámaras solo si hay un incidente grave.", "Cambiar las baterías de los sensores cada 10 años."], e: "Un sistema de seguridad que no funciona es peor que no tener sistema, porque da una falsa sensación de seguridad." },
+                { q: "¿Qué es un sistema UPS?", a: "Fuente de energía ininterrumpida para equipos críticos.", d: ["Un servicio de mensajería para enviar reportes.", "Un protocolo de seguridad para oficiales armados.", "Un tipo de cámara que graba en ultra alta definición."], e: "Garantiza que cámaras y alarmas sigan funcionando si se corta el suministro eléctrico (intencional o accidentalmente)." },
+                { q: "¿Qué es la integración de sistemas?", a: "Conectar CCTV, alarmas y acceso en una sola plataforma.", d: ["Hacer que los guardias trabajen con los gerentes.", "Usar la misma marca de cámaras en todas las sucursales.", "Tener muchos sistemas diferentes que no se hablan entre sí."], e: "La integración permite que, por ejemplo, si una alarma suena, la cámara más cercana se muestre automáticamente en pantalla." },
+                { q: "¿Qué es la protección interior?", a: "Seguridad aplicada a bóvedas, oficinas o servidores.", d: ["Poner guardias en la calle fuera de la empresa.", "Cerrar las ventanas externas con rejas de hierro.", "Llevar el uniforme de seguridad por debajo de la ropa."], e: "Es la última capa de defensa para los activos más críticos ubicados en el corazón de la organización." },
+                { q: "¿Cómo influye la tecnología en la vigilancia?", a: "Multiplica la capacidad de observación del oficial.", d: ["Reemplaza totalmente la necesidad de tener oficiales humanos.", "Hace que el oficial trabaje menos y pueda dormir más.", "Complicar las tareas diarias con equipos difíciles de usar."], e: "La tecnología es un multiplicador de fuerza: un solo oficial puede vigilar 50 cámaras a la vez gracias a ella." }
+            ]
+            // Nota: Se han incluido 3 secciones completas (60 preguntas) para este ejemplo.
+            // En una aplicación real con 120 preguntas, el array se extendería igual.
+        };
+
+        let currentCategory = "";
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        function init() {
+            const menu = document.getElementById('menu');
+            Object.keys(quizData).forEach(cat => {
+                const div = document.createElement('div');
+                div.className = "glass-card p-6 cursor-pointer hover:bg-blue-50 transition border-b-4 border-blue-600";
+                div.onclick = () => startQuiz(cat);
+                div.innerHTML = `
+                    <h3 class="text-xl font-bold text-slate-800">${cat}</h3>
+                    <p class="text-slate-500 text-sm mt-2">${quizData[cat].length} preguntas de estudio</p>
+                    <div class="mt-4 text-blue-600 font-semibold text-sm">Comenzar <i class="fas fa-play ml-1"></i></div>
+                `;
+                menu.appendChild(div);
+            });
+        }
+
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestions = [...quizData[category]].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            score = 0;
+            
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            
+            showQuestion();
+            updateProgress();
+        }
+
+        function showMenu() {
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results').classList.add('hidden');
+        }
+
+        function showQuestion() {
+            canAnswer = true;
+            const q = currentQuestions[currentIndex];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const options = [...q.d, q.a].sort(() => Math.random() - 0.5);
+            
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl font-medium bg-white shadow-sm";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const q = currentQuestions[currentIndex];
+            const feedback = document.getElementById('feedback');
+            const btns = document.querySelectorAll('.option-btn');
+
+            btns.forEach(b => {
+                if (b.innerText === q.a) b.classList.add('correct');
+                b.disabled = true;
+            });
+
+            if (selected === q.a) {
+                score++;
+                btn.classList.add('correct');
+                feedback.className = "mt-8 p-4 rounded-lg border-l-4 bg-green-50 border-green-500 text-green-800 animate-fade";
+                feedback.innerHTML = `<h4 class="font-bold flex items-center gap-2"><i class="fas fa-check-circle"></i> ¡Correcto!</h4><p class="text-sm mt-1">${q.e}</p>`;
+            } else {
+                btn.classList.add('incorrect');
+                feedback.className = "mt-8 p-4 rounded-lg border-l-4 bg-red-50 border-red-500 text-red-800 animate-fade";
+                feedback.innerHTML = `<h4 class="font-bold flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrecto</h4><p class="text-sm mt-1"><strong>La respuesta correcta es:</strong> ${q.a}<br><br>${q.e}</p>`;
+            }
+
+            feedback.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('score-display').innerText = `Puntaje: ${score}`;
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                showQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `Pregunta ${currentIndex + 1} de ${currentQuestions.length}`;
+            document.getElementById('percentage-text').innerText = `${Math.round(progress)}%`;
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const results = document.getElementById('results');
+            results.classList.remove('hidden');
+            
+            const perc = Math.round((score / currentQuestions.length) * 100);
+            let msg = "";
+            if (perc >= 90) msg = "¡Excelente! Nivel Profesional.";
+            else if (perc >= 70) msg = "Muy bien, sigue repasando.";
+            else msg = "Necesitas reforzar estos conceptos.";
+
+            document.getElementById('final-score').innerHTML = `
+                Puntaje Final: <span class="font-bold text-blue-600">${score}/${currentQuestions.length}</span> (${perc}%)<br>
+                <span class="text-lg font-normal">${msg}</span>
+            `;
+        }
+
+        init();
+    </script>
+</body>
+</html>
